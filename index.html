@@ -104,6 +104,35 @@ input:disabled{background:#f1f5f9;color:#94a3b8}
 .selbar .info small{color:var(--muted);font-weight:500;margin-left:8px}
 .selbar .btns{display:flex;gap:6px;flex-wrap:wrap}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Permisos temporales */
+.modal.mid{max-width:620px}
+.btn.sm{padding:6px 10px;font-size:.78rem}
+.pm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed #cbd5e1;border-radius:12px;padding:8px 10px;margin:2px 0 4px}
+.pm-row span{font-size:.82rem;color:var(--muted)}
+.pm-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.pm-item .main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.pm-item .main small{color:var(--muted);font-weight:500}
+.pm-item .motivo{grid-column:1/-1;font-size:.8rem;color:var(--muted);white-space:pre-line}
+.pm-item .btns{display:flex;gap:6px}
+.pm-tag{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px}
+.pm-tag.medico{background:#dbeafe;color:#1d4ed8}
+.pm-tag.oficial{background:#ede9fe;color:#6d28d9}
+.pm-tag.otros{background:#f1f5f9;color:#475569}
+.pm-empty{color:var(--muted);font-size:.84rem;padding:6px 2px 10px}
+.pm-form{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbfd;margin-top:6px}
+.pm-form .t{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.sec{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.dirrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.dirrow .l{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.dirrow .dn{font-weight:600;word-break:break-all;font-size:.85rem}
+.tplst{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;margin:-2px 0 8px;color:var(--muted)}
+.tplst .ok{color:var(--pos);font-weight:600}.tplst .no{color:var(--neg);font-weight:600}
+details.marks{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+details.marks summary{cursor:pointer;font-weight:600;color:var(--brand)}
+details.marks code{background:#f1f5f9;border-radius:5px;padding:1px 5px;color:var(--ink);font-size:.76rem;display:inline-block;margin:2px 2px 0 0}
+@media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3 .field:first-child{grid-column:1/-1}.pm-item{grid-template-columns:1fr}}
 .day.sel{box-shadow:0 0 0 2px var(--brand);background-image:linear-gradient(rgba(79,70,229,.16),rgba(79,70,229,.16))}
 .check{display:flex;gap:8px;align-items:center;font-size:.85rem;margin-top:4px;cursor:pointer}
 .check input{width:auto;padding:0}
@@ -334,6 +363,7 @@ table.rep tfoot td{background:#eef0fb;font-weight:800;border-top:2px solid var(-
     </div>
     <div class="hint hidden" id="hint-nohours">Este tipo de día no registra horas.</div>
     <div class="field"><label for="dayNotes">Comentarios</label><textarea id="dayNotes" rows="2" maxlength="500" placeholder="Anotaciones…"></textarea></div>
+    <div class="pm-row"><span id="pm-summary">Sin permisos temporales</span><button type="button" class="btn sm" id="btn-open-pm">🕒 Permiso temporal…</button></div>
     <div class="modal-actions">
       <button class="btn primary" id="btn-save-day">Guardar</button>
       <button class="btn" id="btn-cancel-day">Cancelar</button>
@@ -341,6 +371,38 @@ table.rep tfoot td{background:#eef0fb;font-weight:800;border-top:2px solid var(-
     </div>
   </div>
 </div>
+
+<!-- MODAL PERMISOS TEMPORALES -->
+<div class="overlay" id="permOverlay">
+  <div class="modal mid" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-head">
+      <div><h3 id="pm-title">Permisos temporales</h3><div class="sub" id="pm-sub" style="margin:0"></div></div>
+      <button class="btn" id="btn-pm-close">Cerrar</button>
+    </div>
+    <div id="pm-list"></div>
+    <div class="pm-form">
+      <div class="t" id="pm-form-title">Nuevo permiso</div>
+      <div class="grid3">
+        <div class="field"><label for="pm-tipo">Tipo</label>
+          <select id="pm-tipo">
+            <option value="medico">Consulta médica</option>
+            <option value="oficial">Asunto oficial</option>
+            <option value="otros">Otros</option>
+          </select></div>
+        <div class="field"><label for="pm-salida">Hora de salida</label><input type="time" id="pm-salida"></div>
+        <div class="field"><label for="pm-entrada">Hora de entrada</label><input type="time" id="pm-entrada"></div>
+      </div>
+      <div class="field" style="margin-bottom:10px"><label for="pm-motivo">Motivo / observaciones (opcional)</label><textarea id="pm-motivo" rows="2" maxlength="300" placeholder="Se incluye en el documento como {motivo}"></textarea></div>
+      <div class="modal-actions" style="margin-top:0">
+        <button class="btn primary" id="btn-pm-save">Añadir permiso</button>
+        <button class="btn hidden" id="btn-pm-cancel">Cancelar edición</button>
+      </div>
+    </div>
+    <div class="hint" style="margin:10px 0 0">El permiso no modifica las horas ni el saldo: solo queda registrado y sirve para generar el documento.</div>
+  </div>
+</div>
+
+<input type="file" id="tplPicker" class="hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 
 <!-- MODAL VARIOS DÍAS -->
 <div class="overlay" id="bulkOverlay">
@@ -382,7 +444,7 @@ table.rep tfoot td{background:#eef0fb;font-weight:800;border-top:2px solid var(-
 
 <!-- MODAL AJUSTES -->
 <div class="overlay" id="configOverlay">
-  <div class="modal" role="dialog" aria-modal="true">
+  <div class="modal mid" role="dialog" aria-modal="true">
     <h3>⚙ Parámetros del año <span id="cfg-year"></span></h3>
     <div class="sub">Se aplican solo al año seleccionado</div>
     <div class="grid2">
@@ -395,6 +457,20 @@ table.rep tfoot td{background:#eef0fb;font-weight:800;border-top:2px solid var(-
       <div class="field"><label for="cfg-tar">Límite extras tarde</label><input type="time" id="cfg-tar"></div>
     </div>
     <div class="hint">Cuentan como extra las horas trabajadas antes del límite de mañana o después del límite de tarde.</div>
+
+    <div class="sec">Permisos temporales · documentos (no dependen del año)</div>
+    <div class="field"><label for="cfg-nombre">Nombre y apellidos</label><input type="text" id="cfg-nombre" maxlength="120" autocomplete="name"></div>
+    <div class="grid2">
+      <div class="field"><label for="cfg-dni">DNI</label><input type="text" id="cfg-dni" maxlength="20"></div>
+      <div class="field"><label for="cfg-puesto">Puesto / unidad</label><input type="text" id="cfg-puesto" maxlength="120"></div>
+    </div>
+    <div class="dirrow"><div><div class="l">Carpeta de plantillas</div><div class="dn" id="dir-tpl-name">Sin elegir</div></div><button type="button" class="btn sm" id="btn-dir-tpl">Elegir…</button></div>
+    <div class="tplst" id="tplst"></div>
+    <div class="dirrow"><div><div class="l">Carpeta de documentos generados</div><div class="dn" id="dir-out-name">Sin elegir</div></div><button type="button" class="btn sm" id="btn-dir-out">Elegir…</button></div>
+    <div class="hint hidden" id="fs-hint"></div>
+    <details class="marks"><summary>Marcadores disponibles para las plantillas</summary>
+      <div style="margin-top:6px">Escríbelos tal cual en el Word, con llaves: <code>{nombre}</code><code>{dni}</code><code>{puesto}</code><code>{fecha}</code> (2 de diciembre de 2026)<code>{fecha_corta}</code> (02/12/2026)<code>{fecha_larga}</code> (miércoles, 2 de diciembre de 2026)<code>{hora_salida}</code><code>{hora_entrada}</code><code>{duracion}</code><code>{tipo}</code><code>{motivo}</code><code>{fecha_hoy}</code> (fecha de hoy, igual formato que {fecha})<code>{fecha_hoy_corta}</code><code>{anio}</code>.<br>Las plantillas deben llamarse <b>MEDICO.docx</b>, <b>OFICIAL.docx</b> y <b>OTROS.docx</b>.</div>
+    </details>
     <div class="modal-actions">
       <button class="btn primary" id="btn-save-cfg">Guardar</button>
       <button class="btn" id="btn-cancel-cfg">Cancelar</button>
@@ -454,7 +530,8 @@ const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto
 const DAYS = ["LU","MA","MI","JU","VI","SA","DO"];
 const TYPE_LABEL = {laborable:'Laborable',nolaborable:'No laborable',comision:'Comisión',vacaciones:'Vacaciones',asuntos:'Asuntos',extras:'Horas extras',festivo:'Festivo'};
 const TYPE_TAG = {nolaborable:'No lab.',comision:'Comisión',vacaciones:'Vacac.',asuntos:'Asuntos',extras:'H. extras',festivo:'Festivo'};
-const HOURS_TYPES = ['laborable','comision','nolaborable','festivo'];   // tipos donde se pueden registrar horas
+const PERM_TIPOS = { medico: { label: 'Consulta médica', file: 'MEDICO', pref: 'CM' }, oficial: { label: 'Asunto oficial', file: 'OFICIAL', pref: 'AO' }, otros: { label: 'Otros', file: 'OTROS', pref: 'AP' } };
+const HOURS_TYPES =['laborable','comision','nolaborable','festivo'];   // tipos donde se pueden registrar horas
 const WORK_TYPES = ['laborable','comision'];                            // tipos que generan jornada objetivo
 const KEY_RE = /^\d{4}-\d{1,2}-\d{1,2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
@@ -581,7 +658,7 @@ auth.onAuthStateChanged(user => {
   baseRef = rtdb.ref('usuarios/' + user.uid + '/calendario');
   baseRef.on('value', snap => {
     db = snap.val() || {};
-    if (!uiReady) { initUI(); uiReady = true; }
+    if (!uiReady) { initUI(); uiReady = true; loadDirs(); }
     $('login-screen').classList.add('hidden');
     $('app').classList.remove('hidden');
     hideLoading();
@@ -665,6 +742,8 @@ function renderMonthly() {
     top.appendChild(el('span', 'num', d));
     const right = el('span');
     if (data.notes) right.appendChild(el('span', 'note', '💬'));
+    const npm = permisosOf(k).length;
+    if (npm) right.appendChild(el('span', 'note', '🕒' + (npm > 1 ? npm : '')));
     if (explicit && TYPE_TAG[data.type] && !(data.type === 'nolaborable' && !explicit)) right.appendChild(el('span', 'tag', ' ' + TYPE_TAG[data.type]));
     top.appendChild(right);
     b.appendChild(top);
@@ -784,7 +863,7 @@ function openDay(k) {
   $('t-in-1').value = data.tIn1 || ''; $('t-out-1').value = data.tOut1 || '';
   $('t-in-2').value = data.tIn2 || ''; $('t-out-2').value = data.tOut2 || '';
   $('dayNotes').value = data.notes || '';
-  updateHoursBlock();
+  updateHoursBlock(); updatePmSummary();
   openOverlay('dayOverlay');
 }
 
@@ -814,6 +893,8 @@ function saveDayData() {
   if (in2) { data.tIn2 = in2; data.tOut2 = out2; }
   const notes = $('dayNotes').value.trim();
   if (notes) data.notes = notes;
+  const pms = permisosOf(editingKey);
+  if (pms.length) data.permisos = pms;          // los permisos temporales se conservan siempre
   saveDay(editingKey, data);
   closeOverlay('dayOverlay');
   render();
@@ -821,9 +902,288 @@ function saveDayData() {
 $('btn-save-day').onclick = saveDayData;
 $('btn-cancel-day').onclick = () => closeOverlay('dayOverlay');
 $('btn-clear-day').onclick = () => {
-  if (!confirm('¿Eliminar todos los datos de este día?')) return;
+  if (!confirm('¿Eliminar todos los datos de este día?' + (permisosOf(editingKey).length ? '\n\nTambién se borrarán sus permisos temporales.' : ''))) return;
   deleteDay(editingKey); closeOverlay('dayOverlay'); render();
 };
+
+/* ============================================================
+   PERMISOS TEMPORALES (dentro de un día) Y DOCUMENTOS .DOCX
+   ============================================================ */
+const pad2 = n => String(n).padStart(2, '0');
+function permisosOf(k) {
+  const v = db[k] && db[k].permisos;
+  return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+}
+function writePermisos(k, list) {
+  const [y, m, d] = parseKey(k), def = defaultType(dowOf(y, m, d));
+  if (!db[k] && !list.length) return;
+  const data = { ...(db[k] || { type: def }) };
+  if (list.length) data.permisos = list; else delete data.permisos;
+  // Si el día solo existía por los permisos y ya no queda nada, se elimina el registro vacío.
+  if (Object.keys(data).length === 1 && data.type === def) deleteDay(k); else saveDay(k, data);
+}
+function updatePmSummary() {
+  const n = permisosOf(editingKey).length;
+  $('pm-summary').textContent = n ? `${n} ${n === 1 ? 'permiso temporal' : 'permisos temporales'}` : 'Sin permisos temporales';
+}
+
+let pmEditing = null;
+function resetPmForm() {
+  pmEditing = null;
+  $('pm-tipo').value = 'medico'; $('pm-salida').value = ''; $('pm-entrada').value = ''; $('pm-motivo').value = '';
+  $('pm-form-title').textContent = 'Nuevo permiso';
+  $('btn-pm-save').textContent = 'Añadir permiso';
+  $('btn-pm-cancel').classList.add('hidden');
+}
+function renderPmList() {
+  const list = $('pm-list'); list.replaceChildren();
+  const pms = permisosOf(editingKey);
+  if (!pms.length) { list.appendChild(el('div', 'pm-empty', 'Todavía no hay permisos temporales en este día.')); return; }
+  pms.forEach((p, i) => {
+    const row = el('div', 'pm-item');
+    const main = el('div', 'main');
+    main.appendChild(el('span', 'pm-tag ' + p.tipo, (PERM_TIPOS[p.tipo] || PERM_TIPOS.otros).label));
+    main.appendChild(el('span', '', `${p.salida} → ${p.entrada}`));
+    main.appendChild(el('small', '', fmtH(tToM(p.entrada) - tToM(p.salida))));
+    row.appendChild(main);
+    const btns = el('div', 'btns');
+    const bDoc = el('button', 'btn sm primary', '📄 Documento'); bDoc.type = 'button'; bDoc.onclick = () => generarDocumento(editingKey, i);
+    const bEdit = el('button', 'btn sm', 'Editar'); bEdit.type = 'button';
+    bEdit.onclick = () => {
+      pmEditing = i;
+      $('pm-tipo').value = p.tipo; $('pm-salida').value = p.salida; $('pm-entrada').value = p.entrada; $('pm-motivo').value = p.motivo || '';
+      $('pm-form-title').textContent = 'Editar permiso';
+      $('btn-pm-save').textContent = 'Guardar cambios';
+      $('btn-pm-cancel').classList.remove('hidden');
+    };
+    const bDel = el('button', 'btn sm danger', '✕'); bDel.type = 'button'; bDel.title = 'Eliminar permiso'; bDel.setAttribute('aria-label', 'Eliminar permiso');
+    bDel.onclick = () => {
+      if (!confirm('¿Eliminar este permiso temporal?')) return;
+      const l = permisosOf(editingKey).slice(); l.splice(i, 1);
+      writePermisos(editingKey, l); resetPmForm(); renderPmList(); updatePmSummary(); render();
+    };
+    btns.append(bDoc, bEdit, bDel); row.appendChild(btns);
+    if (p.motivo) row.appendChild(el('div', 'motivo', p.motivo));
+    list.appendChild(row);
+  });
+}
+$('btn-open-pm').onclick = () => {
+  const [y, m, d] = parseKey(editingKey);
+  $('pm-title').textContent = 'Permisos temporales';
+  $('pm-sub').textContent = new Date(y, m, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  resetPmForm(); renderPmList(); openOverlay('permOverlay');
+};
+$('btn-pm-close').onclick = () => closeOverlay('permOverlay');
+$('btn-pm-cancel').onclick = resetPmForm;
+$('btn-pm-save').onclick = () => {
+  const tipo = $('pm-tipo').value, sal = $('pm-salida').value, ent = $('pm-entrada').value, motivo = $('pm-motivo').value.trim();
+  if (!sal || !ent) return alert('Indica la hora de salida y la hora de entrada.');
+  if (tToM(ent) <= tToM(sal)) return alert('La hora de entrada debe ser posterior a la hora de salida.');
+  const p = { tipo, salida: sal, entrada: ent };
+  if (motivo) p.motivo = motivo;
+  const l = permisosOf(editingKey).slice();
+  if (pmEditing !== null) l[pmEditing] = p; else l.push(p);
+  l.sort((a, b) => tToM(a.salida) - tToM(b.salida));
+  writePermisos(editingKey, l); resetPmForm(); renderPmList(); updatePmSummary(); render();
+  toast('Permiso guardado');
+};
+
+/* ---- Datos que se vuelcan en la plantilla ---- */
+function permisoDatos(k, p) {
+  const [y, m, d] = parseKey(k), dt = new Date(y, m, d), perfil = db._perfil || {}, hoy = new Date();
+  return {
+    nombre: perfil.nombre || '', dni: perfil.dni || '', puesto: perfil.puesto || '',
+    fecha: `${d} de ${MONTHS[m].toLowerCase()} de ${y}`,
+    fecha_corta: `${pad2(d)}/${pad2(m + 1)}/${y}`,
+    fecha_larga: dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    anio: String(y),
+    hora_salida: p.salida, hora_entrada: p.entrada, duracion: fmtH(tToM(p.entrada) - tToM(p.salida)),
+    tipo: (PERM_TIPOS[p.tipo] || PERM_TIPOS.otros).label, motivo: p.motivo || '',
+    fecha_hoy: `${hoy.getDate()} de ${MONTHS[hoy.getMonth()].toLowerCase()} de ${hoy.getFullYear()}`,
+    fecha_hoy_corta: `${pad2(hoy.getDate())}/${pad2(hoy.getMonth() + 1)}/${hoy.getFullYear()}`
+  };
+}
+
+/* ---- Lectura / escritura de .docx sin librerías externas (ZIP + XML) ---- */
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+async function streamBytes(bytes, ts) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ts)).arrayBuffer()); }
+const inflateRaw = b => streamBytes(b, new DecompressionStream('deflate-raw'));
+const deflateRaw = b => streamBytes(b, new CompressionStream('deflate-raw'));
+
+function readZip(buf) {
+  const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('El archivo no es un .docx válido.');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder(), entries = [];
+  for (let i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('El archivo .docx está dañado.');
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const csize = dv.getUint32(p + 20, true);
+    const lds = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    const nameBytes = b.slice(p + 46, p + 46 + nl);
+    entries.push({
+      name: dec.decode(nameBytes), nameBytes, flags: dv.getUint16(p + 8, true), method: dv.getUint16(p + 10, true),
+      time: dv.getUint16(p + 12, true), date: dv.getUint16(p + 14, true), crc: dv.getUint32(p + 16, true),
+      csize, usize: dv.getUint32(p + 24, true), ext: dv.getUint32(p + 38, true), data: b.subarray(lds, lds + csize)
+    });
+    p += 46 + nl + xl + cl;
+  }
+  return entries;
+}
+function writeZip(entries) {
+  const parts = [], central = []; let off = 0;
+  for (const e of entries) {
+    const nb = e.nameBytes, flags = e.flags & ~8;
+    const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, flags, true); lv.setUint16(8, e.method, true);
+    lv.setUint16(10, e.time, true); lv.setUint16(12, e.date, true); lv.setUint32(14, e.crc, true);
+    lv.setUint32(18, e.csize, true); lv.setUint32(22, e.usize, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, flags, true); cv.setUint16(10, e.method, true);
+    cv.setUint16(12, e.time, true); cv.setUint16(14, e.date, true); cv.setUint32(16, e.crc, true);
+    cv.setUint32(20, e.csize, true); cv.setUint32(24, e.usize, true); cv.setUint16(28, nb.length, true); cv.setUint32(38, e.ext, true); cv.setUint32(42, off, true); ch.set(nb, 46);
+    parts.push(lh, e.data); central.push(ch); off += lh.length + e.data.length;
+  }
+  const cs = central.reduce((a, c) => a + c.length, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cs, true); ev.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end], { type: DOCX_MIME });
+}
+
+const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Sustituye {marcador} aunque Word lo haya partido en varios fragmentos de texto.
+function fillXml(xml, data, unknown) {
+  return xml.replace(/<w:p[ >][\s\S]*?<\/w:p>/g, p => {
+    const re = /<w:t(\s[^>]*)?>([\s\S]*?)<\/w:t>/g;
+    const texts = [...p.matchAll(re)].map(m => m[2]);
+    if (!texts.length) return p;
+    const full = texts.join('');
+    if (!full.includes('{')) return p;
+    const starts = []; let acc = 0; texts.forEach(t => { starts.push(acc); acc += t.length; });
+    const matches = [...full.matchAll(/\{\s*([A-Za-z_]\w*)\s*\}/g)];
+    if (!matches.length) return p;
+    for (let mi = matches.length - 1; mi >= 0; mi--) {
+      const mt = matches[mi], s = mt.index, e = s + mt[0].length, name = mt[1];
+      if (!(name in data)) { if (!unknown.includes(name)) unknown.push(name); continue; }
+      let i = 0; while (i + 1 < starts.length && starts[i + 1] <= s) i++;
+      let j = i; while (j + 1 < starts.length && starts[j + 1] < e) j++;
+      const val = xmlEsc(data[name]).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">');
+      const head = texts[i].slice(0, s - starts[i]);
+      const tail = texts[j].slice(e - starts[j]);
+      if (i === j) texts[i] = head + val + tail;
+      else { texts[i] = head + val; for (let q = i + 1; q < j; q++) texts[q] = ''; texts[j] = tail; }
+    }
+    let idx = 0;
+    return p.replace(re, (m, attr) => {
+      const a = /xml:space=/.test(attr || '') ? attr : ' xml:space="preserve"' + (attr || '');
+      return `<w:t${a}>${texts[idx++]}</w:t>`;
+    });
+  });
+}
+async function fillDocx(buf, data) {
+  const entries = readZip(buf), unknown = [], dec = new TextDecoder(), enc = new TextEncoder();
+  for (const e of entries) {
+    if (!/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(e.name)) continue;
+    const raw = e.method === 8 ? await inflateRaw(e.data) : e.data;
+    const xml = dec.decode(raw), out = fillXml(xml, data, unknown);
+    if (out === xml) continue;
+    const nb = enc.encode(out), comp = await deflateRaw(nb);
+    Object.assign(e, { data: comp, method: 8, crc: crc32(nb), csize: comp.length, usize: nb.length });
+  }
+  return { blob: writeZip(entries), unknown };
+}
+
+/* ---- Carpetas (File System Access API: Chrome / Edge de escritorio) ---- */
+const FS_OK = typeof window.showDirectoryPicker === 'function';
+const dirs = { tpl: null, out: null };
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('control-horario', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbSet(k, v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function loadDirs() {
+  try { dirs.tpl = (await idbGet('tpl')) || null; dirs.out = (await idbGet('out')) || null; } catch (e) { console.warn('IndexedDB no disponible', e); }
+  refreshDirUI();
+}
+async function pickDir(which) {
+  try {
+    const h = await window.showDirectoryPicker({ id: 'ch-' + which, mode: which === 'out' ? 'readwrite' : 'read' });
+    dirs[which] = h; await idbSet(which, h); refreshDirUI();
+  } catch (e) { if (e.name !== 'AbortError') { console.error(e); toast('No se pudo elegir la carpeta', true); } }
+}
+async function ensurePerm(h, mode) {
+  const o = { mode };
+  if ((await h.queryPermission(o)) === 'granted') return true;
+  return (await h.requestPermission(o)) === 'granted';
+}
+async function refreshDirUI() {
+  $('dir-tpl-name').textContent = dirs.tpl ? dirs.tpl.name : 'Sin elegir (se pedirá el archivo al generar)';
+  $('dir-out-name').textContent = dirs.out ? `${dirs.out.name}  (dentro se crea una carpeta por año)` : 'Sin elegir (el documento se descargará)';
+  const hint = $('fs-hint');
+  if (!FS_OK) {
+    hint.textContent = 'Este navegador no permite elegir carpetas (solo Chrome o Edge de escritorio). Al generar un documento se te pedirá la plantilla y el resultado se descargará.';
+    hint.classList.remove('hidden'); $('btn-dir-tpl').disabled = true; $('btn-dir-out').disabled = true;
+  }
+  const st = $('tplst'); st.replaceChildren();
+  if (!dirs.tpl) return;
+  try {
+    if ((await dirs.tpl.queryPermission({ mode: 'read' })) !== 'granted') { st.appendChild(el('span', '', 'Se pedirá permiso de lectura al generar el primer documento.')); return; }
+    const names = new Set();
+    for await (const [n, h] of dirs.tpl.entries()) if (h.kind === 'file') names.add(n.toLowerCase());
+    Object.values(PERM_TIPOS).forEach(t => { const ok = names.has(t.file.toLowerCase() + '.docx'); st.appendChild(el('span', ok ? 'ok' : 'no', (ok ? '✓ ' : '✗ ') + t.file + '.docx')); });
+  } catch (e) { st.appendChild(el('span', 'no', 'No se pudo leer la carpeta de plantillas')); }
+}
+$('btn-dir-tpl').onclick = () => pickDir('tpl');
+$('btn-dir-out').onclick = () => pickDir('out');
+
+function pickTemplateFile() {
+  return new Promise((res, rej) => {
+    const i = $('tplPicker');
+    i.onchange = async () => { const f = i.files[0]; i.value = ''; f ? res(await f.arrayBuffer()) : rej(new Error('cancelado')); };
+    i.oncancel = () => rej(new Error('cancelado'));
+    i.click();
+  });
+}
+async function readTemplate(base) {
+  if (dirs.tpl) {
+    if (!(await ensurePerm(dirs.tpl, 'read'))) throw new Error('Sin permiso para leer la carpeta de plantillas.');
+    const want = base.toLowerCase() + '.docx';
+    for await (const [name, h] of dirs.tpl.entries()) if (h.kind === 'file' && name.toLowerCase() === want) return await (await h.getFile()).arrayBuffer();
+    throw new Error(`No encuentro ${base}.docx en la carpeta de plantillas («${dirs.tpl.name}»).`);
+  }
+  toast(`Selecciona la plantilla ${base}.docx`);
+  return pickTemplateFile();
+}
+async function fileExists(dir, name) { try { await dir.getFileHandle(name); return true; } catch (e) { return false; } }
+async function saveOutput(name, blob) {
+  if (dirs.out && (await ensurePerm(dirs.out, 'readwrite'))) {
+    const year = String(new Date().getFullYear());                         // subcarpeta del año en curso
+    const sub = await dirs.out.getDirectoryHandle(year, { create: true }); // se crea si no existe
+    let fname = name, n = 1;
+    while (await fileExists(sub, fname)) fname = name.replace(/\.docx$/, ` (${++n}).docx`);
+    const fh = await sub.getFileHandle(fname, { create: true });
+    const w = await fh.createWritable(); await w.write(blob); await w.close();
+    return `Guardado en «${dirs.out.name}/${year}»: ${fname}`;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return `Documento descargado: ${name}`;
+}
+async function generarDocumento(k, i) {
+  const p = permisosOf(k)[i]; if (!p) return;
+  if (!(db._perfil && db._perfil.nombre) && !confirm('Aún no has indicado tu nombre en Ajustes: el documento saldrá sin nombre.\n\n¿Generarlo igualmente?')) return;
+  try {
+    const tp = PERM_TIPOS[p.tipo] || PERM_TIPOS.otros, [y, m, d] = parseKey(k);
+    const buf = await readTemplate(tp.file);
+    const { blob, unknown } = await fillDocx(buf, permisoDatos(k, p));
+    // Nombre: CM_DD_MM_AAAA.docx (médico), AO_… (oficial), AP_… (otros). Si ya existe, se añade (2), (3)…
+    const msg = await saveOutput(`${tp.pref}_${pad2(d)}_${pad2(m + 1)}_${y}.docx`, blob);
+    toast(msg + (unknown.length ? ` · Marcadores sin datos: ${unknown.map(x => '{' + x + '}').join(' ')}` : ''));
+  } catch (e) {
+    if (e.message === 'cancelado') return;
+    console.error(e); alert('No se pudo generar el documento:\n' + e.message);
+  }
+}
 
 /* ============================================================
    AJUSTES
@@ -935,6 +1295,8 @@ $('btn-bulk-apply').onclick = () => {
     if (in2) { data.tIn2 = in2; data.tOut2 = out2; }
     const n = notes || (db[k] && db[k].notes);
     if (n) data.notes = n;
+    const pms = permisosOf(k);
+    if (pms.length) data.permisos = pms;        // se conservan los permisos temporales del día
     upd[k] = data; db[k] = data;
   });
   if (baseRef) baseRef.update(upd).catch(dbErr);
@@ -956,6 +1318,9 @@ $('btn-config').onclick = () => {
   $('cfg-vaca').value = c.maxVaca; $('cfg-asun').value = c.maxAsun;
   $('cfg-jornada').value = mToT(c.minDay);
   $('cfg-man').value = mToT(c.limitMorning); $('cfg-tar').value = mToT(c.limitEvening);
+  const pf = db._perfil || {};
+  $('cfg-nombre').value = pf.nombre || ''; $('cfg-dni').value = pf.dni || ''; $('cfg-puesto').value = pf.puesto || '';
+  refreshDirUI();
   openOverlay('configOverlay');
 };
 $('btn-cancel-cfg').onclick = () => closeOverlay('configOverlay');
@@ -970,6 +1335,10 @@ $('btn-save-cfg').onclick = () => {
     limitMorning: tToM($('cfg-man').value) || 450,
     limitEvening: tToM($('cfg-tar').value) || 1110
   });
+  const perfil = {};
+  [['nombre', 'cfg-nombre'], ['dni', 'cfg-dni'], ['puesto', 'cfg-puesto']].forEach(([f, id]) => { const v = $(id).value.trim(); if (v) perfil[f] = v; });
+  db._perfil = perfil;
+  if (baseRef) (Object.keys(perfil).length ? baseRef.child('_perfil').set(perfil) : baseRef.child('_perfil').remove()).catch(dbErr);
   closeOverlay('configOverlay'); render();
 };
 
@@ -1051,12 +1420,23 @@ function sanitizeImport(raw) {
       }
       continue;
     }
+    if (k === '_perfil') {
+      if (v && typeof v === 'object') {
+        out._perfil = {};
+        ['nombre', 'dni', 'puesto'].forEach(f => { if (typeof v[f] === 'string' && v[f].trim()) out._perfil[f] = v[f].trim().slice(0, 120); });
+      }
+      continue;
+    }
     if (!KEY_RE.test(k) || !v || typeof v !== 'object' || !TYPE_LABEL[v.type]) throw new Error('Registro no válido: ' + k);
     const day = { type: v.type };
     [['tIn1','tOut1'],['tIn2','tOut2']].forEach(([a, b]) => {
       if (TIME_RE.test(v[a] || '') && TIME_RE.test(v[b] || '')) { day[a] = v[a]; day[b] = v[b]; }
     });
     if (typeof v.notes === 'string' && v.notes.trim()) day.notes = v.notes.slice(0, 500);
+    const rawPm = Array.isArray(v.permisos) ? v.permisos : (v.permisos && typeof v.permisos === 'object' ? Object.values(v.permisos) : []);
+    const pl = rawPm.filter(p => p && PERM_TIPOS[p.tipo] && TIME_RE.test(p.salida || '') && TIME_RE.test(p.entrada || '') && tToM(p.entrada) > tToM(p.salida))
+      .map(p => { const o = { tipo: p.tipo, salida: p.salida, entrada: p.entrada }; if (typeof p.motivo === 'string' && p.motivo.trim()) o.motivo = p.motivo.trim().slice(0, 300); return o; });
+    if (pl.length) day.permisos = pl;
     out[k] = day; days++;
   }
   return { out, days };
@@ -1089,7 +1469,7 @@ document.querySelectorAll('.overlay').forEach(o => o.addEventListener('mousedown
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const open = document.querySelectorAll('.overlay.open');
-  if (open.length) open.forEach(o => o.classList.remove('open'));
+  if (open.length) open[open.length - 1].classList.remove('open');   // solo la ventana superior
   else if (selMode) setSelMode(false);
 });
 </script>
